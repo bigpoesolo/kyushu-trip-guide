@@ -1,5 +1,5 @@
 // Bump this version when shipping changes to the files in the offline cache.
-const cacheName = 'fukuoka-trip-v23-tenjin';
+const cacheName = 'fukuoka-trip-v24-tenjin';
 const shell = [
   './', './sunday-tenjin.html', './style.css?v=22', './itinerary.css?v=22', './browse.css?v=22', './app.js?v=22', './trip.js?v=22', './guides.js?v=22', './reservations.js?v=22', './budget.js?v=22',
   './manifest.webmanifest', './icon-192.png', './icon-512.png', './yufuin-winter.webp',
@@ -28,7 +28,10 @@ self.addEventListener('activate', event => {
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
   if (event.request.mode === 'navigate') {
-    event.respondWith(fetch(event.request).catch(() => caches.match('./', { cacheName })));
+    event.respondWith(fetch(event.request).catch(async () => {
+      const page = await caches.match(event.request, { cacheName, ignoreSearch: true });
+      return page || caches.match('./', { cacheName });
+    }));
   } else if (shell.some(path => new URL(path, self.registration.scope).href === event.request.url)) {
     event.respondWith(caches.match(event.request, { cacheName }).then(cached => cached || fetch(event.request)));
   }
